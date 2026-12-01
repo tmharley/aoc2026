@@ -1,24 +1,24 @@
+from collections import Counter
+from math import prod
 from pathlib import Path
 
-def process(input, top):
+def process(input: str, top: bool, how_many=3) -> int:
     p = Path(input)
     ids = []
     with p.open() as f:
         while s := f.readline():
             ids.append(int(s))
-    dict = {}
+    c = Counter()
     for id in ids:
-        if id in dict:
-            dict[id] = dict[id] + 1
-        else:
-            dict[id] = 1
-    vk = zip(dict.values(), dict.keys())
-    result = 1
-    for i in sorted(vk, reverse=top)[0:3]:
-        result *= i[1]
-    print(result)
+        c[id] += 1
+    if top:
+        targets = c.most_common(how_many)
+    else:
+        targets = c.most_common()[:-how_many-1:-1]
+    result = prod(id for id, _freq in targets)
+    return result
 
-process('day01_testinput.txt', True) # should be 186276
-process('day01_input.txt', True)
-process('day01_testinput.txt', False) # should be 193050
-process('day01_input.txt', False)
+print(process('day01_testinput.txt', True)) # should be 186276
+print(process('day01_input.txt', True))
+print(process('day01_testinput.txt', False)) # should be 193050
+print(process('day01_input.txt', False))
